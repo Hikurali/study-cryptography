@@ -227,7 +227,6 @@ std::wstring wstring_to_hex(std::wstring& word)
 int hex_char_to_int(wchar_t ch)
 {
     if(ch >= L'0' && ch <= L'9') return ch - L'0';
-    if(ch >= L'a' && ch <= L'f') return ch - L'a' + 10;
     if(ch >= L'A' && ch <= L'F') return ch - L'A' + 10;
 
     return 0;
