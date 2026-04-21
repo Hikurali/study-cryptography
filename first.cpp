@@ -4,7 +4,8 @@
 #include<cwctype>
 #include<string>
 #include<vector>
-
+#include<sstream>
+#include<iomanip>
 
 std::wstring ruLang = L"АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ";
 size_t n = ruLang.size();
@@ -194,8 +195,43 @@ void vizhener(std::wstring word, std::vector<std::vector<wchar_t>> &table)
     std::wcout << L'\n' << new_word_2;
 }
 
+std::wstring wstring_to_hex(std::wstring& word)
+{
+    std::wstringstream wss;
 
+    for(wchar_t ch : word)
+    {
+        wss << std::hex
+            << std::setw(4) //для каждой буквы hex 4 бита
+            << std::setfill(L'0')
+            << static_cast<unsigned int>(ch);
+    }
+    return wss.str();
+}
 
+void MAGMA(std::wstring word)
+{
+    std::vector<std::wstring> arr_block;
+
+    std::wstring word_to_hex;
+    word_to_hex = wstring_to_hex(word);
+    
+   for(size_t i = 0; i < word_to_hex.size(); i += 8)
+   {
+       std::wstring block = word_to_hex.substr(i, 8);
+
+       arr_block.emplace_back(block);
+   }
+
+   for(int i = 0; i < arr_block.size(); ++i)
+   {
+        for(int j = 0; j < 8; ++j)
+        {
+            std::wcout << arr_block[i][j];
+        }
+        std::wcout << '\n';
+   }
+}
 
 
 int main()
@@ -233,6 +269,9 @@ int main()
             break;
         case 3:
             vizhener(word, table);
+            break;
+        case 4:
+            MAGMA(word);
             break;
         default:
             std::wcout << L"Такого выбора нет\n";
