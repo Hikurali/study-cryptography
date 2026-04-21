@@ -2,6 +2,7 @@
 #include<fcntl.h>
 #include<io.h>
 #include<cwctype>
+#include<cstdint>
 #include<string>
 #include<vector>
 #include<sstream>
@@ -9,6 +10,20 @@
 
 std::wstring ruLang = L"АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ";
 size_t n = ruLang.size();
+int S[9][16] = {
+    // заголовок (индексы)
+    {0x0, 0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7, 0x8, 0x9, 0xA, 0xB, 0xC, 0xD, 0xE, 0xF},
+
+    // S-блоки
+    {0xC,4,6,2,0xA,5,0xB,9,0xE,8,0xD,7,0,3,0xF,1},
+    {6,8,2,3,9,0xA,5,0xC,1,0xE,4,7,0xB,0xD,0,0xF},
+    {0xB,3,5,8,2,0xF,0xA,0xD,0xE,1,7,4,0xC,9,6,0},
+    {0xC,8,2,1,0xD,4,0xF,6,7,0,0xA,5,3,0xE,9,0xB},
+    {7,0xF,5,0xA,8,1,6,0xD,0,9,3,0xE,0xB,4,2,0xC},
+    {5,0xD,0xF,6,9,2,0xC,0xA,0xB,7,8,1,4,3,0xE,0},
+    {8,0xE,2,5,6,9,1,0xC,0xF,4,0xB,0,0xD,0xA,3,7},
+    {1,7,0xE,0xD,0,5,8,3,4,0xF,0xA,6,9,0xC,0xB,2}
+};
 
 std::vector<std::vector<wchar_t>> do_table(std::vector<std::vector<wchar_t>> &table)
 {
@@ -209,6 +224,47 @@ std::wstring wstring_to_hex(std::wstring& word)
     return wss.str();
 }
 
+int hex_char_to_int(wchar_t ch)
+{
+    if(ch >= L'0' && ch <= L'9') return ch - L'0';
+    if(ch >= L'a' && ch <= L'f') return ch - L'a' + 10;
+    if(ch >= L'A' && ch <= L'F') return ch - L'A' + 10;
+
+    return 0;
+}
+
+wchar_t int_to_hex_char(int value)
+{
+    if(value < 10) return L'0' + value;
+    return L'A' + (value - 10);
+}
+
+std::uint32_t hex_block_to_uint32(const std::wstring& block)
+{
+    std::uint32_t value = 0;
+
+    for(wchar_t ch : block)
+    {
+        value <<= 4;
+        value |= static_cast<std::uint32_t>(hex_char_to_int(ch));
+    }
+
+    return value;
+}
+
+std::wstring uint32_to_hex_block(std::uint32_t value)
+{
+    std::wstring block(8, L'0');
+
+    for(int i = 7; i >= 0; --i)
+    {
+        block[i] = int_to_hex_char(value & 0xF);
+        value >>= 4;
+    }
+
+    return block;
+}
+
 void MAGMA(std::wstring word)
 {
     std::vector<std::wstring> arr_block;
@@ -219,11 +275,32 @@ void MAGMA(std::wstring word)
    for(size_t i = 0; i < word_to_hex.size(); i += 8)
    {
        std::wstring block = word_to_hex.substr(i, 8);
+       while(block.size() < 8) block += L'0';
 
        arr_block.emplace_back(block);
    }
 
-   for(int i = 0; i < arr_block.size(); ++i)
+   std::wstring itog;
+   
+   for(size_t i = 0; i < arr_block.size(); ++i)
+   {
+        std::wstring medium_res = L"";
+        for(size_t j = 0; j < 8; ++j)
+        {
+            int idx = hex_char_to_int(arr_block[i][j]);
+            int value_after_s = S[j + 1][idx];
+
+            medium_res += int_to_hex_char(value_after_s);
+        }
+
+        std::uint32_t shifted_block = hex_block_to_uint32(medium_res);
+        shifted_block = (shifted_block << 11) | (shifted_block >> (32 - 11));
+
+        itog += uint32_to_hex_block(shifted_block);
+   }
+
+   std::wcout << itog; 
+   /*for(int i = 0; i < arr_block.size(); ++i)
    {
         for(int j = 0; j < 8; ++j)
         {
@@ -231,6 +308,7 @@ void MAGMA(std::wstring word)
         }
         std::wcout << '\n';
    }
+   */
 }
 
 
@@ -253,7 +331,7 @@ int main()
     
     for(wchar_t &c : word) c = std::towupper(c);
 
-    std::wcout << L"\nВыберите алгоритм шифрования\n1.Шифр Тритемия\n2.Шифр Белазо\n3.Шифр Вижинера\nВыбор - ";
+    std::wcout << L"\nВыберите алгоритм шифрования\n1.Шифр Тритемия\n2.Шифр Белазо\n3.Шифр Вижинера\n4.Шифр МАГМА\nВыбор - ";
 
     int a; 
     std::wcin >> a;
