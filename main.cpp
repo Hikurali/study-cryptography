@@ -1,19 +1,8 @@
 #include<iostream>
 #include<fcntl.h>
 #include<io.h>
+#include "./libary/gcd.h"
 
-
-void RSA()
-{
-    int p, q, n, e, d;
-    std::wcin >> p >> q;
-
-    n = p * q;
-
-    int f = (p - 1) * (q - 1);
-    
-    
-}
 
 
 
@@ -25,5 +14,12 @@ int main()
     _setmode(_fileno(stdout), _O_U16TEXT);
     _setmode(_fileno(stderr), _O_U16TEXT);
 
+    int a, b;
 
+    std::wcout << L"Введите числа\na и b - ";
+    std::wcin >> a >> b;
+
+    int res = gcd(a, b);
+
+    std::wcout << L"НОД(" << a << L"," << b << L") = " << res;
 }
