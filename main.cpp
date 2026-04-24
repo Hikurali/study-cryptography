@@ -2,6 +2,7 @@
 #include<fcntl.h>
 #include<io.h>
 #include "./libary/gcd.h"
+#include "./libary/extendedgcd.h"
 
 
 
@@ -19,7 +20,10 @@ int main()
     std::wcout << L"Введите числа\na и b - ";
     std::wcin >> a >> b;
 
-    int res = gcd(a, b);
+    auto res = extgcd(a, b);
 
-    std::wcout << L"НОД(" << a << L"," << b << L") = " << res;
+    std::wcout << std::get<0>(res);
+    std::wcout << std::get<1>(res);
+    std::wcout << std::get<2>(res);
+
 }
